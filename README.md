@@ -1,80 +1,65 @@
 # MPU6050-Servo-Tracker-Tilt-Angle-Tracking-with-Servo
-The code for controlling the servo using the MPU6050 sensor. It can be supplemented or adapted to suit your needs. The first version.
 
-Hello everyone I am a junior developer from Russia.
-This is my first project on GitHub. 
-The code was written entirely by me and it may seem clumsy to experienced developers :) 
-Don't judge me harshly, I'm just learning. 
+
+The code for controlling two servos using the MPU6050 sensor. Tracks both Roll (left/right tilt) and Pitch (forward/back tilt).
+This is an improved version of my first project.
+
+Hello everyone, I am a junior developer from Russia.
+This is my first project on GitHub with two servos.
+The code was written entirely by me and it may seem clumsy to experienced developers :)
+Don't judge me harshly, I'm just learning.
 I plan to develop this project in the future.
 
-Servo control via MPU6050 sensor. The tilt angle of the board (Roll) is converted to the angle of rotation of the server (0-180°).
+How it works:
+1. Roll (left/right tilt) → first servo (pin 9)
+2. Pitch (forward/back tilt) → second servo (pin 10)
+
+Both angles are calculated from MPU6050 accelerometer data and converted to servo angles (0–180°).
 
 Components:
 1. Arduino Nano (or Uno)
+2. MPU6050 (accelerometer/gyroscope sensor)
+3. 2 × SG90 / MG90S / any PWM servo
+4. Wires (male-male / male-female)
 
-2. MPU6050 (Accelerometer/gyroscope sensor)
-
-3. SG90/ MG90S / any PWM server
-
-4. Wires (Dad-dad/Mom-dad)
-
-Connection for MPU6050 (I2C):
-MPU6050-Arduino
-VCC	 -  3.3V
-GND  -  GND
-SCL	 -  A5
-SDA	 -  A4
-
-Servo drive:
-Servo          -        Arduino
-Brown(GND)      -       GND
-Red(VCC)        -       5V
-Yellow/Orange(Signal) - 9
-Important: If the server is twitching, use an external 5V power supply (batteries), but connect the GND to the Arduino.
+!Wiring MPU6050 (I2C): 
+1.MPU6050	      Arduino
+1. VCC	          3.3V
+1. GND	          GND
+1. SCL	          A5
+1. SDA	           A4
+!Servo 1 (Roll — left/right tilt)
+1. Servo	                Arduino
+1. Brown (GND)	          GND
+1. Red (VCC)	            5V
+1. Yellow/Orange (Signal)	9
+!Servo 2 (Pitch — forward/back tilt):
+1. Servo	              Arduino
+1. Brown (GND)	        GND
+1. Red (VCC)	          5V
+Yellow/Orange (Signal)	10
+Important: If servos are twitching, use an external 5V power supply (batteries), but connect the GND to the Arduino.
 
 Installing Libraries:
-1. MPU6050 by Electronic Cats (or any compatible one)
+1. MPU6050 by Electronic Cats (or any compatible)
 2. Servo (built-in)
 
-How it works:
-1. The MPU6050 produces accelerations along the X, Y, and Z axes.
-2. The roll angle (Roll) is calculated from ay and az in terms of the arctangent.
-4. The angle is converted to a range of 0-180°.
-5. If the angle has changed by more than 1°, the server rotates.
-6. A delay of 15 ms gives the server time to work out.
+How it works?:
+1. MPU6050 produces accelerations along X, Y, Z axes.
+2. Roll angle is calculated from ay and az using arctangent.
+3. Pitch angle is calculated from ax, ay, az.
+4. Both angles are mapped from -90..90° to servo range 0..180°.
+5. If an angle changes by more than 1°, the corresponding servo rotates.
+6. 15 ms delay gives servos time to respond.
 
-Customize to fit your needs:
-1. Changing the roll range — adjust the values in map(). Output the real range to Serial.
-2. Sensitivity — change 1.0 in the condition abs(roll - lastAngle) > 1.0.
-3. Smoothness — increase the delay to 20-30 ms.
+Customization:
+1. Angle range — adjust values in map() (e.g., if your tilt limits are -60..60).
+2. Sensitivity — change 1.0 in abs(roll - lastRoll) > 1.0.
+3. Smoothness — increase delay(15) to 20–30 ms for slower, smoother movement.
 
-Code:
-#include <Servo.h>
-#include <MPU6050.h>
-#include <Wire.h>
+What's next?:
+1. Add a third servo for Yaw (rotation around vertical axis) — needs gyro data and complementary filter.
+2. Control a camera (pan-tilt platform) or point a laser with hand movements.
 
-MPU6050 mpu;
-Servo myServo;
-
-float lastAngle = 0;
-
-void setup() {
-  mpu.initialize();
-  Wire.begin();
-  myServo.attach(9);
-}
-
-void loop() {
-  int16_t ax, ay, az, gx, gy, gz;
-  mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
-
-  float roll = atan2(ay, az) * 180 / PI;
-
-  if (abs(roll - lastAngle) > 1.0) {
-    int servoAngle = map(roll, -90, 90, 0, 180);
-    myServo.write(servoAngle);
-    lastAngle = roll;
-  }
-
-  delay(15);
-}
+License:
+1. MIT. Do whatever you want, but keep the author's name.
