@@ -47,3 +47,34 @@ Customize to fit your needs:
 1. Changing the roll range — adjust the values in map(). Output the real range to Serial.
 2. Sensitivity — change 1.0 in the condition abs(roll - lastAngle) > 1.0.
 3. Smoothness — increase the delay to 20-30 ms.
+
+Code:
+#include <Servo.h>
+#include <MPU6050.h>
+#include <Wire.h>
+
+MPU6050 mpu;
+Servo myServo;
+
+float lastAngle = 0;
+
+void setup() {
+  mpu.initialize();
+  Wire.begin();
+  myServo.attach(9);
+}
+
+void loop() {
+  int16_t ax, ay, az, gx, gy, gz;
+  mpu.getMotion6(&ax, &ay, &az, &gx, &gy, &gz);
+
+  float roll = atan2(ay, az) * 180 / PI;
+
+  if (abs(roll - lastAngle) > 1.0) {
+    int servoAngle = map(roll, -90, 90, 0, 180);
+    myServo.write(servoAngle);
+    lastAngle = roll;
+  }
+
+  delay(15);
+}
